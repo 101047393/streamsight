@@ -37,7 +37,7 @@ def test_mcp_server_over_stdio(video):
         async with stdio_client(params) as (r, wr), ClientSession(r, wr) as s:
             await s.initialize()
             names = {t.name for t in (await s.list_tools()).tools}
-            assert names == {"watch", "timeline", "contact", "frame", "ask", "expect"}
+            assert names == {"watch", "timeline", "contact", "frame", "ask", "expect", "act"}
             tl = json.loads((await s.call_tool("watch", {"source": video, "fps": 4})).content[0].text)
             assert not tl["running"] and tl["cuts"] and 11.9 <= tl["cuts"][0] <= 12.5
             act = tl["activity"]

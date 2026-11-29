@@ -1,0 +1,74 @@
+[
+ {
+  "scenario": "quick",
+  "answer": "3 results found",
+  "screenshot_found": true,
+  "streamsight_found": true,
+  "streamsight_when": [
+   "0.40"
+  ],
+  "streamsight_seconds": 1.3,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 59
+ },
+ {
+  "scenario": "slow",
+  "answer": "Report ready",
+  "screenshot_found": false,
+  "streamsight_found": true,
+  "streamsight_when": [
+   "3.20"
+  ],
+  "streamsight_seconds": 5.5,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 66
+ },
+ {
+  "scenario": "flash",
+  "answer": "Card declined",
+  "screenshot_found": false,
+  "streamsight_found": true,
+  "streamsight_when": [
+   "0.60"
+  ],
+  "streamsight_seconds": 2.1,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 61
+ },
+ {
+  "scenario": "flash",
+  "answer": "Payment complete",
+  "screenshot_found": false,
+  "streamsight_found": true,
+  "streamsight_when": [
+   "4.20"
+  ],
+  "streamsight_seconds": 8.4,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 117
+ },
+ {
+  "scenario": "dialog",
+  "answer": "Are you sure",
+  "screenshot_found": true,
+  "streamsight_found": true,
+  "streamsight_when": [
+   "0.44"
+  ],
+  "streamsight_seconds": 1.6,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 65
+ },
+ {
+  "scenario": "validate",
+  "answer": "Email already taken",
+  "screenshot_found": true,
+  "streamsight_found": true,
+  "streamsight_when": [
+   "0.90"
+  ],
+  "streamsight_seconds": 4.6,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 105
+ }
+]

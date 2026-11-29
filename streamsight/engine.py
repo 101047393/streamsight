@@ -83,7 +83,8 @@ class Watcher:
         self.attention = GoalAttention(encoder)
         self.attention.set_goals(goals or [])
         self.memory = Memory(window=self.s.window, max_pictures=self.s.max_pictures)
-        self.moments = Moments()
+        # A web page is read for its text: keep its pictures at full size, or small print is lost.
+        self.moments = Moments(width=1280) if source.startswith(("browser:", "browser-cdp:")) else Moments()
         self.motion = MotionTracks()
         self.targets: dict[int, TargetTracker] = {}
         self.stats = Stats()
@@ -262,6 +263,9 @@ class Watcher:
         except Exception as e:  # report it, do not die silently
             self.emit("error", self._last_t, f"{type(e).__name__}: {e}", trace=traceback.format_exc()[-1500:])
         finally:
+            from .browser import session
+            if session(self.source) is not None:
+                session(self.source).stop()
             self._vlm.join()
             self.done.set()
             self.emit("ended", self.stats.video_t, "the video ended" if not self._stop.is_set() else "stopped",
@@ -515,6 +519,13 @@ class Watcher:
             img = read_at(self.source, t)
             if img is not None:
                 return t, img
+        # Live: the recorded frame nearest t (every analysed frame keeps a picture), else a keyframe.
+        with self.moments.lock:
+            pictured = [m for m in self.moments.items if m.jpeg]
+        if pictured:
+            target = t if t is not None else pictured[-1].t
+            m = min(pictured, key=lambda m: abs(m.t - target))
+            return m.t, decode_jpeg(m.jpeg)
         kf = self.memory.nearest(t if t is not None else 1e18)
         return (kf.t, decode_jpeg(kf.jpeg)) if kf else None
 

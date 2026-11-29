@@ -15,6 +15,11 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 def frames(source: str, fps: float = 2.0, realtime: bool = False, start: float = 0.0,
            folder_fps: float = 30.0) -> Iterator[tuple[float, np.ndarray]]:
     """Yields (seconds, RGB frame)."""
+    from .browser import Browser, is_browser, session
+    if is_browser(source):  # a live web page, from streamsight's own browser or one attached to
+        b = session(source) or Browser(source, fps=fps)
+        yield from b.stream()
+        return
     p = Path(source)
     if p.is_dir():
         files = sorted(f for f in p.iterdir() if f.suffix.lower() in IMAGE_EXT)
@@ -110,6 +115,9 @@ def _wait(t0: float, t: float):
 
 
 def probe(source: str) -> dict:
+    from .browser import is_browser
+    if is_browser(source):
+        return {"kind": "stream", "browser": True, "size": [1280, 720]}
     p = Path(source)
     if p.is_dir():
         n = sum(1 for f in p.iterdir() if f.suffix.lower() in IMAGE_EXT)

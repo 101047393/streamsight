@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Scenarios</title>
+<style>
+body{font:18px system-ui;margin:40px;background:#fafafa;color:#1d2330}
+button{font-size:18px;padding:10px 20px;margin-right:8px}
+#msg{margin-top:20px;font-size:22px;min-height:30px}
+.toast{position:fixed;right:30px;top:30px;background:#c62828;color:#fff;padding:14px 20px;border-radius:6px;font-size:20px}
+.modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center}
+.modal div{background:#fff;padding:30px;border-radius:8px;font-size:22px}
+.spin{display:inline-block;width:26px;height:26px;border:4px solid #ccd;border-top-color:#2f6fde;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style></head><body>
+<h2 id="title"></h2>
+<div id="area"></div>
+<div id="msg"></div>
+<script>
+// Each scenario: a page and a button whose result is known, and when it shows.
+const S = new URLSearchParams(location.search).get('s');
+const $ = (h) => { area.innerHTML = h; };
+const later = (sec, f) => setTimeout(f, sec * 1000);
+const toast = (text, sec) => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+  document.body.appendChild(t); later(sec, () => t.remove()); };
+const go = {
+  // The answer appears only after a slow load: an early look sees "Loading".
+  slow: () => { title.textContent = 'Report'; $('<button id="b">Build report</button>');
+    b.onclick = () => { msg.innerHTML = '<span class="spin"></span> Loading'; later(3.0, () => msg.textContent = 'Report ready: 42 rows'); }; },
+  // An error that flashes for half a second, then a success message that hides it.
+  flash: () => { title.textContent = 'Payment'; $('<button id="b">Pay now</button>');
+    b.onclick = () => { later(0.4, () => toast('Card declined', 0.5)); later(1.6, () => msg.textContent = 'Payment complete'); }; },
+  // A dialog that asks for confirmation, and closes on its own after two seconds.
+  dialog: () => { title.textContent = 'Files'; $('<button id="b">Delete file</button>');
+    b.onclick = () => { const m = document.createElement('div'); m.className = 'modal';
+      m.innerHTML = '<div>Are you sure? This cannot be undone.</div>'; later(0.3, () => document.body.appendChild(m));
+      later(2.3, () => m.remove()); }; },
+  // A plain, quick answer: both ways should get it.
+  quick: () => { title.textContent = 'Search'; $('<button id="b">Search</button>');
+    b.onclick = () => { later(0.2, () => msg.textContent = '3 results found'); }; },
+  // Validation that comes and goes while the field is checked.
+  validate: () => { title.textContent = 'Sign up'; $('<button id="b">Create account</button>');
+    b.onclick = () => { later(0.2, () => msg.textContent = 'Checking...'); later(0.7, () => msg.textContent = 'Email already taken');
+      later(2.2, () => msg.textContent = ''); }; },
+};
+(go[S] || go.quick)();
+</script></body></html>

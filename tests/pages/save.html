@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Settings</title>
+<style>body{font:18px system-ui;margin:40px;background:#fafafa}button{font-size:18px;padding:10px 20px}
+#msg{margin-top:20px;font-size:22px}</style></head><body>
+<h2>Profile settings</h2>
+<label>Display name <input id="dname" aria-label="Display name"></label>
+<p><button id="save">Save changes</button></p>
+<div id="msg"></div>
+<script>
+save.onclick = () => {
+  msg.textContent = 'Saving...';
+  setTimeout(() => { msg.textContent = dname.value ? "Saved: " + dname.value : "Error: name is required"; }, 1200);
+};
+</script></body></html>

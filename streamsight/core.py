@@ -396,3 +396,14 @@ def expect(w: Watcher, condition: str, t=None, start=None, end=None, timeout: fl
         seen = len(w.events)
         w.wait(seen, min(5.0, max(0.1, deadline - _time.monotonic())), {"change", "scene_cut", "ended"})
         t, start, end = None, max(0.0, w.stats.video_t - 2.0), None
+
+
+# -- acting on a watched web page -----------------------------------------------------------
+def act(w: Watcher, action: str, target: str | None = None, text: str | None = None) -> dict:
+    """Drive the page of a browser: source (goto, click, fill, press, scroll). Returns when done, with the
+    time it happened, so that `expect(..., start=that time, timeout=...)` can wait for what follows."""
+    from .browser import session
+    b = session(w.source)
+    if b is None:
+        return {"ok": False, "error": "this watch is not a browser: source"}
+    return b.act(action, target, text)

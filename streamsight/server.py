@@ -9,8 +9,9 @@ from mcp.server.fastmcp import FastMCP, Image
 from . import core
 
 mcp = FastMCP("streamsight", instructions=(
-    "Watches video for you so you need not look at every frame. `watch` a file, stream URL or folder of "
-    "frames; `timeline` reads it as text (motion over time as digits, where and when the picture changed); "
+    "Watches video for you so you need not look at every frame. `watch` a file, stream URL, folder of "
+    "frames, or a web page (\"browser:<url>\", which `act` then drives; \"browser-cdp:<url>\" to watch a "
+    "browser you already run with remote debugging); `timeline` reads it as text (motion over time as digits, where and when the picture changed); "
     "`contact` is one picture of the moments worth seeing; `frame` is the exact frame at a time, or a box of "
     "it, full size. Times are seconds into the video; boxes are x, y, w, h in the video's pixels. "
     "`ask` and `expect` answer questions about it in words, so that you need not look at all; look only "
@@ -28,14 +29,21 @@ def _get(watch_id: str):
 
 @mcp.tool()
 def watch(source: str, fps: float = 10.0, start: float = 0.0, wait: float = 120.0) -> dict:
-    """Start watching a video file, stream URL, camera index or folder of frames, sampling `fps` frames a
-    second. For a file, waits up to `wait` seconds for it to be read through, then returns its timeline."""
+    """Start watching a video file, stream URL, camera index, folder of frames, or a web page
+    ("browser:<url>", driven with `act`; "browser-cdp:<url>" attaches to a running browser), sampling
+    `fps` frames a second. For a file, waits up to `wait` seconds for it to be read through; for a live
+    source, until its first frame. Then returns its timeline."""
+    import time as _time
     wid = uuid.uuid4().hex[:8]
     w = core.start(source, fps, start, wid)
     with _lock:
         _watches[wid] = w
     if w.info.get("kind") in ("file", "images"):
         w.done.wait(wait)
+    else:
+        end = _time.monotonic() + min(wait, 60.0)
+        while w.stats.frames_read == 0 and not w.done.is_set() and _time.monotonic() < end:
+            _time.sleep(0.1)
     return {"watch_id": wid, **core.timeline(w)}
 
 
@@ -97,6 +105,15 @@ def expect(watch_id: str, condition: str, t: float | None = None, start: float |
     reading the frames, and when the model and the text disagree the answer is "unclear". With timeout
     on a live source, waits until the condition holds or the time is up ("the page has loaded")."""
     return core.expect(_get(watch_id), condition, t, start, end, timeout)
+
+
+@mcp.tool()
+def act(watch_id: str, action: str, target: str | None = None, text: str | None = None) -> dict:
+    """Drive the page of a watch started on "browser:<url>". action: goto (target: url), click (target:
+    visible text, or a CSS selector), fill (target: field label or CSS selector, text: what to type), press
+    (target: a key such as "Enter"), scroll (target: pixels, default 600). Returns the time it was done:
+    then `expect(watch_id, condition, start=<that time>, timeout=10)` waits for the result, with no screenshot."""
+    return core.act(_get(watch_id), action, target, text)
 
 
 def main():

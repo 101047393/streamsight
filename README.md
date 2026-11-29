@@ -20,7 +20,8 @@ its times honest; a better model only makes the words better.
 
 | Tool | What it gives |
 |---|---|
-| `watch(source)` | Starts watching a file, stream URL, camera index or folder of frames; returns the timeline |
+| `watch(source)` | Starts watching a file, stream URL, camera index, folder of frames, or a web page (`browser:<url>`, or `browser-cdp:<url>` to watch a browser already running with remote debugging); returns the timeline |
+| `act(action, target, text)` | Drives a `browser:` page: goto, click (visible text or CSS), fill (label or CSS), press, scroll; returns when it was done, so `expect(..., start=that, timeout=...)` can wait for the result |
 | `timeline(said=False)` | The video as text: motion over time as digits, `subject` box and size, `odd` (continuity breaks), `changes`, `still`, `cuts`. `said=True` adds `events`: each change, break and cut with a sentence on what changed |
 | `ask(question, t / start-end)` | A question answered in words, from the measured events and a few chosen frames |
 | `expect(condition, t / start-end, timeout)` | true / false / "unclear", with evidence; text in quotes is checked by OCR too; with `timeout` on a live source, waits until it holds |
@@ -38,6 +39,12 @@ pip install "streamsight[claude] @ git+https://github.com/<owner>/streamsight"
 ```bash
 claude mcp add streamsight -- streamsight serve
 ```
+
+For web pages, also `pip install "streamsight[browser]"` and a Chromium Playwright can launch
+(`STREAMSIGHT_CHROMIUM` points at one already installed).
+
+The loop for a web page, with no screenshot: `watch("browser:http://localhost:3000")`, then
+`act(id, "click", "Save")`, then `expect(id, 'a message saying "Saved"', start=<act's t>, timeout=10)`.
 
 Without a vision model, everything that measures works, and `expect` answers conditions about on-screen
 text from OCR alone.
@@ -61,6 +68,15 @@ export STREAMSIGHT_VLM_URL=http://localhost:8000/v1 STREAMSIGHT_VLM_MODEL=Qwen/Q
 `STREAMSIGHT_VLM_KEY` or `STREAMSIGHT_VLM_KEY_FILE` for that server's key.
 
 ## What it has been measured on
+
+**Acting on web pages** (`experiments/web/bench.py`, six scenarios: a quick result, a slow load, an
+error that flashes for half a second, a dialog that closes itself, a validation message that comes and
+goes): one screenshot taken 0.5, 1 or 2.5 s after a click held the answer 3, 3 and 2 times of 6;
+`act` then `expect` found it 6 of 6 times, at about 80 tokens a check against about 1,230 for the
+picture, taking 1.5 to 5 s. Whether a screenshot "held the answer" is judged by the answer's text being
+in it, so this measures when the picture was taken, which is where one screenshot fails; the scenarios
+are ours, made to have timing, and conditions about text were answered by OCR with no vision model.
+
 
 `eval/` and `ab/` hold the experiments: 12 game animation films, a web recording with planted faults.
 
