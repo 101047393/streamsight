@@ -1,0 +1,23 @@
+[project]
+name = "streamsight"
+version = "0.1.0"
+description = "Low-cost continuous visual perception for an LLM, as an MCP server"
+requires-python = ">=3.10"
+dependencies = ["numpy", "opencv-python-headless", "onnxruntime", "rapidocr-onnxruntime", "mcp>=1.9,<2"]
+
+[project.optional-dependencies]
+claude = ["anthropic"]
+clip = ["tokenizers", "huggingface_hub"]
+
+[project.scripts]
+streamsight = "streamsight.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["streamsight"]
+
+[tool.pytest.ini_options]
+markers = ["models: needs the downloaded CLIP and SmolVLM weights"]

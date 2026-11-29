@@ -1,0 +1,73 @@
+# streamsight
+
+Eyes for an AI agent: it watches a video, a stream or a screen recording all the way through, and tells
+the agent in words what happened, when and where, so the agent need not look at frames itself.
+
+It splits seeing in two:
+
+- **Measuring** (always on, on this machine's CPU, no model): which frames changed and where; where a
+  motion stops being continuous (a pose that pops, a weapon that jumps, a flicker), from optical flow at
+  the video's own frame rate; what text is on screen (OCR); where the subject is; what holds still.
+  These are computed, so their times and places are exact.
+- **Saying what it is** (only when asked, by a vision model you choose): each measured event is put
+  into words from its before and after frames. The times stay the measured ones; the model only names
+  what changed. Where the model and the text read off the frames disagree, the answer is "unclear".
+
+Whatever does the saying (an open model on your GPU, or Claude), the measuring makes it cheap and keeps
+its times honest; a better model only makes the words better.
+
+## Tools (MCP)
+
+| Tool | What it gives |
+|---|---|
+| `watch(source)` | Starts watching a file, stream URL, camera index or folder of frames; returns the timeline |
+| `timeline(said=False)` | The video as text: motion over time as digits, `subject` box and size, `odd` (continuity breaks), `changes`, `still`, `cuts`. `said=True` adds `events`: each change, break and cut with a sentence on what changed |
+| `ask(question, t / start-end)` | A question answered in words, from the measured events and a few chosen frames |
+| `expect(condition, t / start-end, timeout)` | true / false / "unclear", with evidence; text in quotes is checked by OCR too; with `timeout` on a live source, waits until it holds |
+| `contact(kind)` | One picture when one is needed: `moments` (the frames worth seeing, zoomed to the subject, numbered), `changes` (before / after), `odd` (consecutive frames round each break) |
+| `frame(t, box / tile)` | The exact frame at a time, or tile #n of the last contact sheet, at full size |
+
+The same on the command line: `streamsight timeline|contact|frame|ask|expect <video> ...` (`--help`).
+
+## Install
+
+```bash
+pip install "streamsight[claude] @ git+https://github.com/<owner>/streamsight"
+```
+
+```bash
+claude mcp add streamsight -- streamsight serve
+```
+
+Without a vision model, everything that measures works, and `expect` answers conditions about on-screen
+text from OCR alone.
+
+## The vision model (for `ask`, `expect`, `timeline(said=True)`)
+
+Claude, through the Anthropic SDK (credentials: `ANTHROPIC_API_KEY` or `ant auth login`):
+
+```bash
+export STREAMSIGHT_VLM_PROVIDER=anthropic
+```
+
+`STREAMSIGHT_VLM_MODEL` picks the model (default `claude-opus-5-5`); `STREAMSIGHT_VLM_EFFORT` the effort.
+
+Or any OpenAI-compatible server, for instance vLLM serving Qwen3-VL on your own GPU:
+
+```bash
+export STREAMSIGHT_VLM_URL=http://localhost:8000/v1 STREAMSIGHT_VLM_MODEL=Qwen/Qwen3-VL-8B-Instruct-FP8
+```
+
+`STREAMSIGHT_VLM_KEY` or `STREAMSIGHT_VLM_KEY_FILE` for that server's key.
+
+## What it has been measured on
+
+`eval/` and `ab/` hold the experiments: 12 game animation films, a web recording with planted faults.
+
+- Reviewing animation films with streamsight found 29 to 33 of 53 known problems against 24 with the
+  three stills per film used before; continuity breaks (pose pops) were found only with it.
+- Continuity found the planted and real pops at the right frame (1.717 s, 2.033 s), in files and live.
+- With Qwen3-VL-8B, `expect` judged 9 of 10 known states right and said "unclear" on the tenth; the
+  narrated timeline put every event of the web recording at its true time.
+- Known limit: an 8B open model cannot see the details of stylized game characters (a sword that flips,
+  stiff cloth); a better model, or the game's own data, is needed there.

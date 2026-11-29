@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "streamsight": {
+      "command": "streamsight",
+      "args": ["serve"],
+      "env": {"STREAMSIGHT_VLM_PROVIDER": "anthropic"}
+    }
+  }
+}
