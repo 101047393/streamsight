@@ -114,6 +114,17 @@ class Browser:
                 page.keyboard.press(target)
             elif kind == "scroll":
                 page.mouse.wheel(0, float(target or 600))
+            elif kind == "inspect":  # read, do nothing: the element's state as the page holds it
+                loc = page.locator(target[4:]).first if target.startswith("css:") else page.get_by_text(target, exact=False).first
+                if loc.count() == 0:
+                    return {"ok": True, "found": False}
+                info = loc.evaluate("""el => { const s = getComputedStyle(el); const r = el.getBoundingClientRect();
+                    const c = el.closest('button,input,select,textarea,a,[role=button]') || el;
+                    return {text: (el.innerText || el.value || '').slice(0, 200), disabled: !!(c.disabled || c.getAttribute('aria-disabled') === 'true'),
+                            visible: r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0,
+                            box: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+                            color: s.color, background: getComputedStyle(c).backgroundColor, opacity: +s.opacity}; }""")
+                return {"ok": True, "found": True, **info, "t": round(time.monotonic() - self.t0, 2)}
             else:
                 return {"ok": False, "error": f"unknown action {kind!r}: goto, click, fill, press, scroll"}
             return {"ok": True, "t": round(time.monotonic() - self.t0, 2), "url": page.url}
@@ -123,7 +134,7 @@ class Browser:
 
     # -- from any thread -------------------------------------------------------------------
     def act(self, action: str, target: str | None = None, text: str | None = None, timeout: float = 15.0) -> dict:
-        if not getattr(self, "driven", False):
+        if not getattr(self, "driven", False) and action != "inspect":
             return {"ok": False, "error": "this browser is only watched (browser-cdp:); drive it yourself"}
         done = {"event": threading.Event()}
         self.actions.put(({"action": action, "target": target, "text": text}, done))

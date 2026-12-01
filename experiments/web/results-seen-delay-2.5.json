@@ -1,0 +1,224 @@
+[
+ {
+  "scenario": "grey",
+  "test": "greyed",
+  "region": "css:#b",
+  "meaning": "the Save draft button greys out",
+  "screenshot_right": true,
+  "streamsight_right": true,
+  "streamsight_early_no": true,
+  "streamsight": {
+   "t": 0.9,
+   "region": [
+    40,
+    95,
+    122,
+    41
+   ],
+   "found_by": "page",
+   "confidence": "measured",
+   "since": 0.3,
+   "now": {
+    "saturation": 0.025,
+    "contrast": 0.051,
+    "edges": 0.0862,
+    "brightness": 0.833
+   },
+   "before": {
+    "saturation": 0.705,
+    "contrast": 0.127,
+    "edges": 0.0848,
+    "brightness": 0.452
+   },
+   "holds": true
+  },
+  "seconds": 0.6,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 73
+ },
+ {
+  "scenario": "grey",
+  "test": "disabled",
+  "region": "css:#b",
+  "meaning": "the Save draft button is disabled",
+  "screenshot_right": true,
+  "streamsight_right": true,
+  "streamsight_early_no": true,
+  "streamsight": {
+   "holds": true,
+   "confidence": "read from the page",
+   "page": {
+    "ok": true,
+    "found": true,
+    "text": "Save draft",
+    "disabled": true,
+    "visible": true,
+    "box": [
+     40,
+     95,
+     122,
+     41
+    ],
+    "color": "rgb(154, 160, 166)",
+    "background": "rgb(214, 216, 220)",
+    "opacity": 1,
+    "t": 0.74
+   }
+  },
+  "seconds": 0.2,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 66
+ },
+ {
+  "scenario": "chart",
+  "test": "content",
+  "region": "css:#chart",
+  "meaning": "the chart is drawn",
+  "screenshot_right": true,
+  "streamsight_right": true,
+  "streamsight_early_no": true,
+  "streamsight": {
+   "t": 2.0,
+   "region": [
+    40,
+    156,
+    602,
+    302
+   ],
+   "found_by": "page",
+   "confidence": "measured",
+   "now": {
+    "saturation": 0.136,
+    "contrast": 0.126,
+    "edges": 0.0216,
+    "brightness": 0.921
+   },
+   "inside": {
+    "saturation": 0.124,
+    "contrast": 0.125,
+    "edges": 0.0212,
+    "brightness": 0.925
+   },
+   "holds": true
+  },
+  "seconds": 1.7,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 70
+ },
+ {
+  "scenario": "image",
+  "test": "content",
+  "region": "css:#pic",
+  "meaning": "the picture has loaded",
+  "screenshot_right": true,
+  "streamsight_right": true,
+  "streamsight_early_no": true,
+  "streamsight": {
+   "t": 1.8,
+   "region": [
+    40,
+    156,
+    322,
+    202
+   ],
+   "found_by": "page",
+   "confidence": "measured",
+   "now": {
+    "saturation": 0.368,
+    "contrast": 0.104,
+    "edges": 0.0386,
+    "brightness": 0.499
+   },
+   "inside": {
+    "saturation": 0.346,
+    "contrast": 0.084,
+    "edges": 0.0279,
+    "brightness": 0.496
+   },
+   "holds": true
+  },
+  "seconds": 1.4,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 70
+ },
+ {
+  "scenario": "spinner",
+  "test": "stopped",
+  "region": "css:#sp",
+  "meaning": "the upload spinner has stopped",
+  "screenshot_right": false,
+  "streamsight_right": true,
+  "streamsight_early_no": true,
+  "streamsight": {
+   "t": 3.0,
+   "region": [
+    40,
+    156,
+    60,
+    60
+   ],
+   "found_by": "page",
+   "confidence": "measured",
+   "since": 0.3,
+   "now": {
+    "saturation": 0.028,
+    "contrast": 0.085,
+    "edges": 0.0281,
+    "brightness": 0.963
+   },
+   "before": {
+    "saturation": 0.0,
+    "contrast": 0.0,
+    "edges": 0.0,
+    "brightness": 0.98
+   },
+   "frame_to_frame_now": 0.0,
+   "frame_to_frame_most": 18.33,
+   "holds": true
+  },
+  "seconds": 2.7,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 85
+ },
+ {
+  "scenario": "dialog",
+  "test": "overlay",
+  "region": "center",
+  "meaning": "a dialog dims the page",
+  "screenshot_right": false,
+  "streamsight_right": true,
+  "streamsight_early_no": true,
+  "streamsight": {
+   "t": 0.8,
+   "region": [
+    320,
+    180,
+    640,
+    360
+   ],
+   "found_by": "named",
+   "confidence": "measured",
+   "since": 0.3,
+   "now": {
+    "saturation": 0.001,
+    "contrast": 0.154,
+    "edges": 0.0119,
+    "brightness": 0.652
+   },
+   "before": {
+    "saturation": 0.0,
+    "contrast": 0.0,
+    "edges": 0.0,
+    "brightness": 0.98
+   },
+   "outside_brightness": {
+    "before": 0.976,
+    "now": 0.586
+   },
+   "holds": true
+  },
+  "seconds": 0.4,
+  "tokens_screenshot": 1229,
+  "tokens_streamsight": 86
+ }
+]

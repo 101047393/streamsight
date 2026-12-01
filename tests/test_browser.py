@@ -33,3 +33,22 @@ def test_act_then_expect_on_a_live_page(monkeypatch):
     finally:
         w.stop()
         w.done.wait(10)
+
+
+def test_measured_checks_on_a_live_page():
+    w = core.start("browser:file://" + str(Path(__file__).parent / "pages" / "grey.html"), 10, wid="g")
+    try:
+        import time
+        end = time.monotonic() + 30
+        while w.stats.frames_read == 0 and time.monotonic() < end:
+            time.sleep(0.1)
+        time.sleep(0.3)
+        assert core.check(w, "disabled", "css:#b")["holds"] is False
+        done = core.act(w, "click", "Save draft")
+        since = done["t"] - 0.1
+        assert core.expect_measured(w, "disabled", "css:#b", timeout=5)["holds"] is True
+        grey = core.expect_measured(w, "greyed", "text:Save draft", since=since, timeout=5)
+        assert grey["holds"] is True and grey["now"]["saturation"] < grey["before"]["saturation"], grey
+    finally:
+        w.stop()
+        w.done.wait(10)

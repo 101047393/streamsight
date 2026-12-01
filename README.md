@@ -25,6 +25,7 @@ its times honest; a better model only makes the words better.
 | `timeline(said=False)` | The video as text: motion over time as digits, `subject` box and size, `odd` (continuity breaks), `changes`, `still`, `cuts`. `said=True` adds `events`: each change, break and cut with a sentence on what changed |
 | `ask(question, t / start-end)` | A question answered in words, from the measured events and a few chosen frames |
 | `expect(condition, t / start-end, timeout)` | true / false / "unclear", with evidence; text in quotes is checked by OCR too; with `timeout` on a live source, waits until it holds |
+| `expect(test=..., region=..., since=...)` | The same, **measured, with no model**, for what is seen rather than read: on a region (`text:Save`, `css:#save` on a web page, `x,y,w,h`, `center`...), test `greyed`, `content`, `blank`, `moving`, `still`, `stopped`, `changed`, `unchanged`, `like` (a reference picture), `overlay`; on a web page also `disabled`, `enabled`, `visible`, `hidden`, read from the page itself. The answer carries the numbers it was decided on |
 | `contact(kind)` | One picture when one is needed: `moments` (the frames worth seeing, zoomed to the subject, numbered), `changes` (before / after), `odd` (consecutive frames round each break) |
 | `frame(t, box / tile)` | The exact frame at a time, or tile #n of the last contact sheet, at full size |
 
@@ -68,6 +69,12 @@ export STREAMSIGHT_VLM_URL=http://localhost:8000/v1 STREAMSIGHT_VLM_MODEL=Qwen/Q
 `STREAMSIGHT_VLM_KEY` or `STREAMSIGHT_VLM_KEY_FILE` for that server's key.
 
 ## What it has been measured on
+
+**Things seen on web pages** (`experiments/web/bench_seen.py`: a button that greys out, a chart drawn
+on a canvas, a picture that loads late, a spinner that stops, a dialog that dims the page): measured
+tests got all 6 right at each run, and said no for all 6 when checked right after the click, before any of
+it had happened; one screenshot 0.5, 1 or 2.5 s after the click (judged by the same measurement) was right
+3, 3 and 4 times. About 50 to 90 tokens an answer, 0.3 to 2.6 s.
 
 **Acting on web pages** (`experiments/web/bench.py`, six scenarios: a quick result, a slow load, an
 error that flashes for half a second, a dialog that closes itself, a validation message that comes and

@@ -1,7 +1,9 @@
 <!doctype html><html><head><meta charset="utf-8"><title>Scenarios</title>
 <style>
 body{font:18px system-ui;margin:40px;background:#fafafa;color:#1d2330}
-button{font-size:18px;padding:10px 20px;margin-right:8px}
+button{font-size:18px;padding:10px 20px;margin-right:8px;background:#2f6fde;color:#fff;border:0;border-radius:6px}
+button:disabled{background:#d6d8dc;color:#9aa0a6}
+canvas,img{display:block;margin-top:20px;border:1px solid #eee}
 #msg{margin-top:20px;font-size:22px;min-height:30px}
 .toast{position:fixed;right:30px;top:30px;background:#c62828;color:#fff;padding:14px 20px;border-radius:6px;font-size:20px}
 .modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center}
@@ -39,5 +41,26 @@ const go = {
     b.onclick = () => { later(0.2, () => msg.textContent = 'Checking...'); later(0.7, () => msg.textContent = 'Email already taken');
       later(2.2, () => msg.textContent = ''); }; },
 };
+// Things that are seen, not read.
+Object.assign(go, {
+  // The button greys out and is disabled while the request runs.
+  grey: () => { title.textContent = 'Draft'; $('<button id="b">Save draft</button>');
+    b.onclick = () => { later(0.3, () => { b.disabled = true; }); }; },
+  // A chart is drawn on a canvas a while after the button: no text, no DOM, only pixels.
+  chart: () => { title.textContent = 'Sales'; $('<button id="b">Show chart</button><canvas id="chart" width="600" height="300"></canvas>');
+    b.onclick = () => later(1.5, () => { const c = chart.getContext('2d'); c.strokeStyle = '#2f6fde'; c.lineWidth = 4;
+      c.beginPath(); [20, 80, 60, 140, 110, 210, 170, 250].forEach((y, i) => c[i ? 'lineTo' : 'moveTo'](20 + i * 80, 300 - y)); c.stroke();
+      c.fillStyle = '#e8a33c'; for (let i = 0; i < 8; i++) c.fillRect(30 + i * 75, 300 - (i * 25 + 40), 30, i * 25 + 40); }); },
+  // A picture arrives late; until then its box is empty.
+  image: () => { title.textContent = 'Avatar'; $('<button id="b">Load picture</button><img id="pic" width="320" height="200">');
+    b.onclick = () => later(1.2, () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const g = c.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 320, 200); gr.addColorStop(0, '#d94'); gr.addColorStop(1, '#25a'); g.fillStyle = gr; g.fillRect(0, 0, 320, 200);
+      for (let i = 0; i < 40; i++) { g.fillStyle = `hsl(${i * 9},70%,60%)`; g.beginPath(); g.arc(20 + (i * 53) % 300, 20 + (i * 37) % 170, 8, 0, 7); g.fill(); }
+      pic.src = c.toDataURL(); }); },
+  // A spinner that runs, then stops: is it still now?
+  spinner: () => { title.textContent = 'Upload'; $('<button id="b">Upload</button><div id="sp" style="margin-top:20px;width:60px;height:60px"></div>');
+    b.onclick = () => { sp.innerHTML = '<span class="spin" style="width:50px;height:50px"></span>';
+      later(2.0, () => { sp.innerHTML = '<span style="font-size:40px;color:#2a7">&#10003;</span>'; }); }; },
+});
 (go[S] || go.quick)();
 </script></body></html>

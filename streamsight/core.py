@@ -407,3 +407,107 @@ def act(w: Watcher, action: str, target: str | None = None, text: str | None = N
     if b is None:
         return {"ok": False, "error": "this watch is not a browser: source"}
     return b.act(action, target, text)
+
+
+# -- judgements by measurement, no model -----------------------------------------------------
+DOM_TESTS = ("disabled", "enabled", "visible", "hidden")
+
+
+def _frame_rgb(w: Watcher, t):
+    f = w.frame_at(t)
+    return f if f is not None else None
+
+
+def _region(w: Watcher, region: str, rgb):
+    """The box `region` names in this frame, and how it was found."""
+    from .brain import read_text, text_present
+    from .pixels import grow_to_control, named_box
+    if region.startswith("css:") or (region.startswith("text:") and _is_browser(w)):
+        info = act(w, "inspect", region if region.startswith("css:") else region[5:])
+        if info.get("found"):
+            return tuple(info["box"]), "page", info
+        if region.startswith("css:"):
+            return None, "page", info
+    if region.startswith("text:"):
+        hit = text_present(region[5:], read_text(rgb))
+        if hit is None:
+            return None, "text", None
+        return grow_to_control(rgb, hit["box"]), "text", hit
+    box = named_box(region, rgb.shape)
+    return box, "named", None
+
+
+def _is_browser(w: Watcher) -> bool:
+    return w.source.startswith(("browser:", "browser-cdp:"))
+
+
+def check(w: Watcher, test: str, region: str = "whole", t=None, since=None, reference: str | None = None,
+          start=None, end=None) -> dict:
+    """One measured judgement of `test` on `region` (see pixels.py), at t (or now / the end)."""
+    import cv2
+    from .pixels import TESTS, crop, judge
+    if test in DOM_TESTS:  # a page can say this itself, exactly
+        if not _is_browser(w):
+            return {"holds": "unclear", "why": f"{test!r} is read from a web page; use a pixel test here"}
+        target = region[5:] if region.startswith("text:") else region
+        info = act(w, "inspect", target)
+        if not info.get("found"):
+            holds = test == "hidden"
+            return {"holds": holds, "confidence": "read from the page", "page": info}
+        val = {"disabled": info["disabled"], "enabled": not info["disabled"],
+               "visible": info["visible"], "hidden": not info["visible"]}[test]
+        return {"holds": val, "confidence": "read from the page", "page": info}
+    if test not in TESTS:
+        return {"holds": "unclear", "why": f"unknown test {test!r}: one of {', '.join(TESTS + DOM_TESTS)}"}
+    now_t = t if t is not None else (end if end is not None else w.stats.video_t)
+    f = _frame_rgb(w, now_t)
+    if f is None:
+        return {"holds": "unclear", "why": "no frame yet"}
+    now_t, now_rgb = f
+    box, how, found = _region(w, region, now_rgb)
+    if box is None:
+        return {"holds": "unclear", "why": f"could not find the region {region!r} in the frame at {now_t:.2f} s",
+                "t": round(now_t, 2)}
+    out = {"t": round(now_t, 2), "region": list(box), "found_by": how, "confidence": "measured"}
+    before_rgb = None
+    base_t = since if since is not None else start
+    if base_t is None and w.moments.items:
+        base_t = w.moments.items[0].t
+    if test in ("greyed", "changed", "unchanged", "overlay", "stopped") and base_t is not None:
+        fb = _frame_rgb(w, base_t)
+        if fb is not None:
+            out["since"] = round(fb[0], 2)
+            before_rgb = fb[1]
+    frames = None
+    if test in ("moving", "still", "stopped"):
+        fps = min(w.info.get("fps") or w.s.fps, 15.0)
+        if test == "stopped" and base_t is not None:  # the whole span since `since`, to see it move once
+            n = max(4, min(60, int((now_t - base_t) * fps) + 1))
+            times = list(np.linspace(base_t, now_t, n))
+        else:  # the region over the half second before now
+            times = [now_t - i / fps for i in range(8)][::-1]
+        frames, seen = [], set()
+        for tt in times:
+            fr = _frame_rgb(w, tt) if tt >= 0 else None
+            if fr is not None and round(fr[0], 3) not in seen:  # live frames are recorded ones: no repeats
+                seen.add(round(fr[0], 3))
+                frames.append(crop(fr[1], box))
+    ref = None
+    if test == "like" and reference:
+        img = cv2.imread(reference)
+        ref = cv2.cvtColor(img, cv2.COLOR_BGR2RGB) if img is not None else None
+    res = judge(test, crop(now_rgb, box), crop(before_rgb, box) if before_rgb is not None else None, frames,
+                ref, now_rgb, before_rgb, box)
+    return {**out, **res}
+
+
+def expect_measured(w: Watcher, test: str, region: str = "whole", t=None, since=None, reference=None,
+                    start=None, end=None, timeout: float = 0.0) -> dict:
+    """check(), and on a live source with timeout, again at each new frame until it holds or time is up."""
+    import time as _time
+    deadline = _time.monotonic() + timeout
+    while True:
+        res = check(w, test, region, t, since, reference, start, end)
+        if res.get("holds") is True or timeout <= 0 or w.done.is_set() or _time.monotonic() >= deadline:
+            return res
+        _time.sleep(0.2)

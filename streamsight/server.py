@@ -98,13 +98,27 @@ def ask(watch_id: str, question: str, t: float | None = None, start: float | Non
 
 
 @mcp.tool()
-def expect(watch_id: str, condition: str, t: float | None = None, start: float | None = None,
-           end: float | None = None, timeout: float = 0.0) -> dict:
-    """Whether a condition holds: holds true / false / "unclear", when, and evidence in words. Put text
-    that must be on screen in quotes ('a dialog saying "Refund complete"'): it is then also checked by
-    reading the frames, and when the model and the text disagree the answer is "unclear". With timeout
-    on a live source, waits until the condition holds or the time is up ("the page has loaded")."""
-    return core.expect(_get(watch_id), condition, t, start, end, timeout)
+def expect(watch_id: str, condition: str | None = None, t: float | None = None, start: float | None = None,
+           end: float | None = None, timeout: float = 0.0, test: str | None = None, region: str = "whole",
+           since: float | None = None, reference: str | None = None) -> dict:
+    """Whether something holds: true / false / "unclear", with evidence.
+
+    Measured, no model (give `test`): on `region` ("text:Save", "css:#save" on a web page, "x,y,w,h",
+    "center", "top", "bottom", "left", "right", "whole"), test one of greyed, content, blank, moving,
+    still, changed, unchanged (against `since`), like (a `reference` picture file), overlay (the page
+    darkened round the region); on a web page also disabled, enabled, visible, hidden, read from the page
+    itself. The answer carries the numbers it was decided on.
+
+    In words (give `condition`): judged by the vision model from chosen frames; text in quotes ('a message
+    saying "Saved"') is also checked by reading the frames, and alone needs no model.
+
+    With timeout on a live source, waits until it holds or the time is up."""
+    w = _get(watch_id)
+    if test:
+        return core.expect_measured(w, test, region, t, since, reference, start, end, timeout)
+    if not condition:
+        return {"holds": "unclear", "why": "give a condition (in words) or a test (measured)"}
+    return core.expect(w, condition, t, start, end, timeout)
 
 
 @mcp.tool()
