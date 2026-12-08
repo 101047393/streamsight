@@ -3,6 +3,7 @@ name = "streamsight"
 version = "0.1.0"
 description = "Low-cost continuous visual perception for an LLM, as an MCP server"
 requires-python = ">=3.10"
+license = {text = "MIT"}
 dependencies = ["numpy", "opencv-python-headless", "onnxruntime", "rapidocr-onnxruntime", "mcp>=1.9,<2"]
 
 [project.optional-dependencies]
