@@ -34,7 +34,7 @@ The same on the command line: `streamsight timeline|contact|frame|ask|expect <vi
 ## Install
 
 ```bash
-pip install "streamsight[claude] @ git+https://github.com/<owner>/streamsight"
+pip install "streamsight[claude] @ git+https://github.com/101047393/streamsight"
 ```
 
 ```bash
@@ -85,7 +85,8 @@ in it, so this measures when the picture was taken, which is where one screensho
 are ours, made to have timing, and conditions about text were answered by OCR with no vision model.
 
 
-`eval/` and `ab/` hold the experiments: 12 game animation films, a web recording with planted faults.
+**Films** (12 game animation films and a web recording with planted faults; the films and the scripts
+run on them are not in this repository):
 
 - Reviewing animation films with streamsight found 29 to 33 of 53 known problems against 24 with the
   three stills per film used before; continuity breaks (pose pops) were found only with it.
